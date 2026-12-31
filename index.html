@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TF家族·时代峰峻猜人大会</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:"Microsoft YaHei",sans-serif;
+ background:linear-gradient(135deg,#ffe0f1,#e9d9ff,#dce8ff);
+ color:#794c85;
+ text-align:center;
+ min-height:100vh;
+}
+header{padding:35px 10px 15px}
+h1{font-size:30px;color:#d45ba6}
+.subtitle{color:#9874ae}
+.container{
+ max-width:650px;
+ margin:20px auto;
+ padding:20px;
+}
+.card{
+ background:rgba(255,255,255,.88);
+ border-radius:25px;
+ padding:25px;
+ margin:18px 0;
+ box-shadow:0 8px 25px #cba5dc55;
+}
+button{
+ border:0;
+ border-radius:15px;
+ padding:14px 20px;
+ margin:7px;
+ background:linear-gradient(120deg,#ff91c8,#bd9aff);
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{transform:scale(1.04)}
+input{
+ padding:12px;
+ border:2px solid #e8b9e4;
+ border-radius:12px;
+ font-size:16px;
+ width:80%;
+}
+.hidden{display:none}
+.person{
+ font-size:30px;
+ font-weight:bold;
+ color:#d34e9e;
+ margin:20px;
+}
+.score{font-size:20px;color:#a45bb7}
+.options button{background:#a98ae8}
+footer{padding:25px;color:#9874ae}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎀 TF家族·时代峰峻猜人大会</h1>
+<div class="subtitle">和朋友一起挑战！看看谁才是真正的时代峰峻老粉！</div>
+</header>
+
+<div class="container">
+
+<div class="card" id="home">
+<h2>💗 欢迎来到猜人大会</h2>
+<p>选择你想玩的游戏模式</p>
+<button onclick="startGame()">💞 双向猜人</button>
+<button onclick="quizGame()">🧩 随机猜人</button>
+<button onclick="showRules()">📖 游戏规则</button>
+</div>
+
+<div class="card hidden" id="game">
+<h2 id="roundTitle">双向猜人</h2>
+<div class="score" id="score">玩家1：0分 | 玩家2：0分</div>
+<p id="instruction"></p>
+<div id="secretArea"></div>
+<div id="questionArea"></div>
+<div id="answerArea"></div>
+<div id="guessArea"></div>
+<button onclick="backHome()">返回首页</button>
+</div>
+
+<div class="card hidden" id="rules">
+<h2>📖 游戏规则</h2>
+<p>1. 两位玩家各自随机抽取一位成员。</p>
+<p>2. 通过提问判断对方抽到的人物。</p>
+<p>3. 可以问性别、团体、家乡等问题。</p>
+<p>4. 猜对获得20分！</p>
+<p>5. 最终积分高的人获胜！</p>
+<button onclick="backHome()">返回</button>
+</div>
+
+</div>
+
+<footer>💗 TF家族粉丝专属小游戏 💗</footer>
+
+<script>
+const people=[
+{name:"王俊凯",group:"TFBOYS",home:"重庆"},
+{name:"王源",group:"TFBOYS",home:"重庆"},
+{name:"易烊千玺",group:"TFBOYS",home:"湖南"},
+{name:"马嘉祺",group:"时代少年团",home:"河南"},
+{name:"丁程鑫",group:"时代少年团",home:"四川"},
+{name:"宋亚轩",group:"时代少年团",home:"山东"},
+{name:"刘耀文",group:"时代少年团",home:"重庆"},
+{name:"张真源",group:"时代少年团",home:"重庆"},
+{name:"严浩翔",group:"时代少年团",home:"广东"},
+{name:"贺峻霖",group:"时代少年团",home:"四川"}
+];
+
+let secret=[],scores=[0,0],turn=0,mode="";
+
+function randomPerson(){
+ return people[Math.floor(Math.random()*people.length)];
+}
+
+function hideAll(){
+ ["home","game","rules"].forEach(x=>
+ document.getElementById(x).classList.add("hidden"));
+}
+
+function backHome(){
+ hideAll();
+ document.getElementById("home").classList.remove("hidden");
+}
+
+function showRules(){
+ hideAll();
+ document.getElementById("rules").classList.remove("hidden");
+}
+
+function startGame(){
+ mode="dual";
+ secret=[randomPerson(),randomPerson()];
+ while(secret[0].name===secret[1].name)secret[1]=randomPerson();
+ scores=[0,0];
+ turn=0;
+ hideAll();
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("roundTitle").innerText="💞 双向猜人";
+ showTurn();
+}
+
+function showTurn(){
+ document.getElementById("score").innerText=
+ "玩家1："+scores[0]+"分 | 玩家2："+scores[1]+"分";
+
+ document.getElementById("instruction").innerText=
+ "现在轮到玩家"+(turn+1)+"！你要猜对方抽到的人。";
+
+ document.getElementById("secretArea").innerHTML=
+ "<p>你的秘密人物（只有你自己看）：</p>"+
+ "<div class='person'>"+secret[turn].name+"</div>"+
+ "<button onclick='hideSecret()'>隐藏我的人物</button>";
+
+ document.getElementById("questionArea").innerHTML=
+ "<p>你可以向对方提问，例如：他是时代少年团的吗？</p>"+
+ "<button onclick='showQuestions()'>查看提问参考</button>";
+
+ document.getElementById("answerArea").innerHTML=
+ "<p>对方回答后，选择你认为的答案：</p>";
+
+ document.getElementById("guessArea").innerHTML=
+ "<button onclick='showCandidates()'>开始猜人！</button>";
+}
+
+function hideSecret(){
+ document.getElementById("secretArea").innerHTML=
+ "<h3>🙈 人物已隐藏</h3>";
+}
+
+function showQuestions(){
+ document.getElementById("questionArea").innerHTML=
+ "<p>可以问这些问题：</p>"+
+ "<p>① 他是时代少年团的吗？</p>"+
+ "<p>② 他来自重庆吗？</p>"+
+ "<p>③ 他是TFBOYS成员吗？</p>"+
+ "<p>④ 他是男生吗？</p>";
+}
+
+function showCandidates(){
+ let html="<p>你猜对方抽到谁？</p>";
+ people.forEach(p=>{
+ html+="<button onclick=\"checkGuess('"+p.name+"')\">"+p.name+"</button>";
+ });
+ document.getElementById("guessArea").innerHTML=html;
+}
+
+function checkGuess(name){
+ let target=secret[1-turn];
+ if(name===target.name){
+ scores[turn]+=20;
+ alert("🎉 猜对啦！获得20分！");
+ }else{
+ alert("哎呀，猜错了！正确答案是："+target.name);
+ }
+ turn++;
+ if(turn>=2){
+ alert("本局结束！玩家1："+scores[0]+"分，玩家2："+scores[1]+"分");
+ backHome();
+ }else showTurn();
+}
+
+function quizGame(){
+ mode="quiz";
+ let p=randomPerson();
+ hideAll();
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("roundTitle").innerText="🧩 随机猜人";
+ document.getElementById("instruction").innerText=
+ "线索：这位成员来自"+p.home+"。他/她所属的团体是："+p.group;
+ let html="";
+ people.forEach(x=>{
+ html+="<button onclick=\"quizAnswer('"+x.name+"','"+p.name+"')\">"+x.name+"</button>";
+ });
+ document.getElementById("guessArea").innerHTML=html;
+}
+
+function quizAnswer(a,b){
+ if(a===b)alert("恭喜你！猜对啦！🎉");
+ else alert("再接再厉！正确答案是："+b);
+ backHome();
+}
+</script>
+</body>
+</html>
